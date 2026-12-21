@@ -26,11 +26,17 @@ jobs:
 
     - name: Find project root & build Debug APK
       run: |
-        BUILD_DIR=$(dirname $(find . -maxdepth 3 -name "settings.gradle.kts" | head -n 1))
+        SETTINGS_PATH=$(find . -maxdepth 6 \( -name "settings.gradle.kts" -o -name "settings.gradle" \) | head -n 1)
+        if [ -z "$SETTINGS_PATH" ]; then
+          echo "ERROR: settings.gradle(.kts) not found. Repository structure:"
+          find . -maxdepth 4 -not -path '*/.*'
+          exit 1
+        fi
+        BUILD_DIR=$(dirname "$SETTINGS_PATH")
         echo "Building Gradle project in: $BUILD_DIR"
         cd "$BUILD_DIR"
         gradle assembleDebug --stacktrace
-        echo "APK_PATH=$BUILD_DIR/app/build/outputs/apk/debug/app-debug.apk" >> $GITHUB_ENV
+        echo "APK_PATH=$PWD/app/build/outputs/apk/debug/app-debug.apk" >> $GITHUB_ENV
 
     - name: Upload APK
       uses: actions/upload-artifact@v4
