@@ -13,7 +13,7 @@ jobs:
     - name: Checkout repository
       uses: actions/checkout@v4
 
-    - name: Unzip project archive
+    - name: Unzip project archive if present
       run: |
         if [ -f "PixelCalendarWidget.zip" ]; then
           unzip -o PixelCalendarWidget.zip
